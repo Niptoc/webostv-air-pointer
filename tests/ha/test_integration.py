@@ -18,12 +18,10 @@ DOMAIN = "webostv_air_pointer"
 
 def add_tv(hass):
     """Add a loaded webostv entry with its media player."""
-    client = Mock(
-        is_connected=Mock(return_value=True),
-        tv_state=SimpleNamespace(is_on=True),
-        move=AsyncMock(),
-        click=AsyncMock(),
-    )
+    client = AsyncMock()
+    client.is_connected = Mock(return_value=True)
+    client.clear_state_update_callbacks = Mock()
+    client.tv_state = SimpleNamespace(is_on=True)
     entry = MockConfigEntry(domain="webostv", state=ConfigEntryState.LOADED)
     entry.add_to_hass(hass)
     entry.runtime_data = SimpleNamespace(client=client)
