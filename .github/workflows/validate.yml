@@ -25,6 +25,18 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: node --test tests/card.test.mjs
 
+  home-assistant:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: sudo apt-get update -q && sudo apt-get install -yq libpcap-dev libturbojpeg0
+      - run: pip install -q pytest-homeassistant-custom-component
+      - run: python tests/ha/requirements.py > /tmp/requirements.txt && pip install -q -r /tmp/requirements.txt
+      - run: python -m pytest tests/ha -v
+
   hassfest:
     runs-on: ubuntu-latest
     steps:

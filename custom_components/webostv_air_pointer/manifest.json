@@ -1,6 +1,7 @@
 {
   "domain": "webostv_air_pointer",
   "name": "Air Pointer for LG webOS TV",
+  "categories": ["media_entertainment.tv_streaming"],
   "codeowners": ["@Niptoc"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "websocket_api", "webostv"],
