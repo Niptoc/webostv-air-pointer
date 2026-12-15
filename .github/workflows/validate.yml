@@ -27,6 +27,20 @@ jobs:
 
   home-assistant:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: sudo apt-get update -q && sudo apt-get install -yq libpcap-dev libturbojpeg0
+      - run: pip install -q pytest-homeassistant-custom-component
+      - run: python tests/ha/requirements.py > /tmp/requirements.txt && pip install -q -r /tmp/requirements.txt
+      - run: python -m pytest tests/ha -v
+
+  # The test harness above pins its own release, so also load the modules
+  # with the oldest supported release and a current one.
+  versions:
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
@@ -37,11 +51,10 @@ jobs:
         with:
           python-version: "3.14"
       - run: sudo apt-get update -q && sudo apt-get install -yq libpcap-dev libturbojpeg0
-      - run: pip install -q pytest-homeassistant-custom-component
-      # The harness pins an older release: test the oldest supported one and a current one.
       - run: pip install -q homeassistant==${{ matrix.version }}
       - run: python tests/ha/requirements.py > /tmp/requirements.txt && pip install -q -r /tmp/requirements.txt
-      - run: python -m pytest tests/ha -v
+      - run: pip list | grep -iE "^(homeassistant|aiowebostv) "
+      - run: python -c "import custom_components.webostv_air_pointer.config_flow, custom_components.webostv_air_pointer.websocket"
 
   hassfest:
     runs-on: ubuntu-latest
