@@ -1,0 +1,13 @@
+{
+  "domain": "webostv_air_pointer",
+  "name": "Air Pointer for LG webOS TV",
+  "codeowners": ["@Niptoc"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "websocket_api", "webostv"],
+  "documentation": "https://github.com/Niptoc/webostv-air-pointer",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/Niptoc/webostv-air-pointer/issues",
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

@@ -1,0 +1,14 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Air Pointer pour TV LG webOS",
+        "description": "Ajoute une carte de tableau de bord qui déplace la flèche de la TV avec votre téléphone. Elle utilise les TV déjà configurées dans l'intégration LG webOS TV."
+      }
+    },
+    "abort": {
+      "no_tv": "Configurez d'abord votre TV avec l'intégration LG webOS TV.",
+      "single_instance_allowed": "Air Pointer est déjà configuré."
+    }
+  }
+}

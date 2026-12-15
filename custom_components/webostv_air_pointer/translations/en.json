@@ -1,0 +1,14 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Air Pointer for LG webOS TV",
+        "description": "Adds a dashboard card that moves the TV cursor with your phone. It uses the TVs already set up in the LG webOS TV integration."
+      }
+    },
+    "abort": {
+      "no_tv": "Set up your TV with the LG webOS TV integration first.",
+      "single_instance_allowed": "Air Pointer is already set up."
+    }
+  }
+}
