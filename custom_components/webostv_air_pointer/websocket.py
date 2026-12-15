@@ -3,7 +3,9 @@
 import struct
 from typing import Any
 
-from aiowebostv import WebOsClient, WebOsTvError
+from aiohttp import ClientError
+from aiowebostv import WebOsClient
+from aiowebostv.exceptions import WebOsTvError
 import probatio
 
 from homeassistant.auth.permissions.const import POLICY_CONTROL
@@ -67,7 +69,8 @@ def ws_connect(
             return
         try:
             await getattr(client, method)(*args)
-        except WebOsTvError:
+        except (WebOsTvError, ClientError, ConnectionError):
+            # aiowebostv 1.x lets connection errors through
             pacer.clear()
             report("command_failed")
         else:

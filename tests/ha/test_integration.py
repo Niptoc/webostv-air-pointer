@@ -5,6 +5,8 @@ import struct
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
+from aiowebostv.exceptions import WebOsTvCommandError
+import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
@@ -82,6 +84,24 @@ async def test_session(hass, hass_ws_client):
     client.tv_state.is_on = False
     await ws.send_bytes(bytes([handler]) + struct.pack("<hhB", 5, 5, 0))
     assert (await ws.receive_json())["event"] == {"error": "tv_unavailable"}
+
+
+@pytest.mark.parametrize("error", [WebOsTvCommandError("x"), ConnectionResetError()])
+async def test_session_survives_a_failed_command(hass, hass_ws_client, error):
+    client, entity_id = add_tv(hass)
+    await add_integration(hass)
+    ws = await hass_ws_client(hass)
+    await ws.send_json_auto_id({"type": f"{DOMAIN}/connect", "entity_id": entity_id})
+    assert (await ws.receive_json())["success"]
+    handler = (await ws.receive_json())["event"]["handler_id"]
+    click = bytes([handler]) + struct.pack("<hhB", 0, 0, 1)
+
+    client.click.side_effect = error
+    await ws.send_bytes(click)
+    assert (await ws.receive_json())["event"] == {"error": "command_failed"}
+    client.click.side_effect = None
+    await ws.send_bytes(click)
+    assert (await ws.receive_json())["event"] == {"error": None}
 
 
 async def test_permission(hass, hass_ws_client, hass_read_only_access_token):
