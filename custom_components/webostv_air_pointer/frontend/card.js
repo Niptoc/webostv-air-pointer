@@ -9,13 +9,15 @@ const TAP_PX = 10;
 const DEAD_ZONE = [0.3, 1.2]; // °/s: still below, full speed above
 const STORAGE = 'webostv-air-pointer';
 
+const ERRORS = { tv_unavailable: 'off', not_paired: 'unpaired', unknown_command: 'missing', unauthorized: 'unauthorized' };
+
 const TEXTS = {
   en: {
     aim: 'Aim', touch: 'Touchpad', speed: 'Speed', pad: 'TV pointer',
     aimIdle: 'Hold here and move your phone, tap to click', aimActive: 'Move your phone',
     touchIdle: 'Slide to move the cursor, tap to click',
     noGyro: 'No gyroscope detected: use the touchpad', off: 'TV is off', failed: 'The TV did not accept the command',
-    missing: 'Add the “Air Pointer” integration first', unauthorized: 'You are not allowed to control this TV',
+    missing: 'Add the “Air Pointer” integration first', unpaired: 'Pair this TV in the “Air Pointer” integration', unauthorized: 'You are not allowed to control this TV',
     BACK: 'Back', HOME: 'Home', MENU: 'Menu', REWIND: 'Rewind', PLAY: 'Play', PAUSE: 'Pause', FASTFORWARD: 'Fast forward',
     entity: 'TV', name: 'Title', mode: 'Initial mode', initialSpeed: 'Initial speed', navigation: 'Back, Home and Menu buttons', playback: 'Playback buttons',
   },
@@ -24,7 +26,7 @@ const TEXTS = {
     aimIdle: 'Gardez le doigt ici et bougez le téléphone, touchez pour cliquer', aimActive: 'Bougez le téléphone',
     touchIdle: 'Glissez pour déplacer la flèche, touchez pour cliquer',
     noGyro: 'Gyroscope non détecté : utilisez le pavé tactile', off: 'TV éteinte', failed: 'La TV a refusé la commande',
-    missing: 'Ajoutez d’abord l’intégration « Air Pointer »', unauthorized: 'Vous n’avez pas le droit de commander cette TV',
+    missing: 'Ajoutez d’abord l’intégration « Air Pointer »', unpaired: 'Associez cette TV dans l’intégration « Air Pointer »', unauthorized: 'Vous n’avez pas le droit de commander cette TV',
     BACK: 'Retour', HOME: 'Accueil', MENU: 'Menu', REWIND: 'Retour rapide', PLAY: 'Lecture', PAUSE: 'Pause', FASTFORWARD: 'Avance rapide',
     entity: 'TV', name: 'Titre', mode: 'Mode initial', initialSpeed: 'Vitesse initiale', navigation: 'Boutons Retour, Accueil et Menu', playback: 'Boutons de lecture',
   },
@@ -159,14 +161,14 @@ class AirPointerCard extends (globalThis.HTMLElement ?? class {}) {
     const session = this._hass.connection.subscribeMessage(event => {
       if (session !== this.session) return;
       if (event.handler_id) this.handler = event.handler_id;
-      if ('error' in event) this.error = event.error === 'tv_unavailable' ? 'off' : event.error ? 'failed' : null;
+      if ('error' in event) this.error = event.error && (ERRORS[event.error] ?? 'failed');
       this.refresh();
     }, { type: COMMAND, entity_id: this.config.entity });
     this.session = session;
     try { await session; } catch (err) {
       if (session !== this.session) return;
       this.session = null;
-      this.error = { unknown_command: 'missing', unauthorized: 'unauthorized' }[err?.code] ?? 'failed';
+      this.error = ERRORS[err?.code] ?? 'failed';
       this.refresh();
     }
   }

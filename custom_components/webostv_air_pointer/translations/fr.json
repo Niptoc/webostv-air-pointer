@@ -2,13 +2,46 @@
   "config": {
     "step": {
       "user": {
-        "title": "Air Pointer pour TV LG webOS",
-        "description": "Ajoute une carte de tableau de bord qui déplace la flèche de la TV avec votre téléphone. Elle utilise les TV déjà configurées dans l'intégration LG webOS TV."
+        "title": "Associer votre TV",
+        "description": "Allumez la TV, validez, puis acceptez la demande affichée à l'écran. La TV doit déjà être configurée dans l'intégration LG webOS TV.",
+        "data": {
+          "host": "Adresse IP ou nom d'hôte"
+        },
+        "data_description": {
+          "host": "Elle se trouve dans les réglages réseau de la TV. Attribuez une adresse fixe à la TV dans votre box."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Associer votre TV",
+        "description": "Air Pointer a besoin de sa propre association avec la TV. Allumez la TV, validez, puis acceptez la demande affichée à l'écran.",
+        "data": {
+          "host": "Adresse IP ou nom d'hôte"
+        },
+        "data_description": {
+          "host": "Elle se trouve dans les réglages réseau de la TV. Attribuez une adresse fixe à la TV dans votre box."
+        }
+      },
+      "reconfigure": {
+        "title": "Changer l'adresse de la TV",
+        "description": "Allumez la TV avant de valider.",
+        "data": {
+          "host": "Adresse IP ou nom d'hôte"
+        },
+        "data_description": {
+          "host": "Elle se trouve dans les réglages réseau de la TV. Attribuez une adresse fixe à la TV dans votre box."
+        }
       }
+    },
+    "error": {
+      "error_pairing": "La TV a refusé l'association. Validez à nouveau et acceptez la demande sur la TV.",
+      "cannot_connect": "Connexion impossible. Vérifiez que la TV est allumée et que l'adresse est correcte, puis acceptez la demande affichée à l'écran."
     },
     "abort": {
       "no_tv": "Configurez d'abord votre TV avec l'intégration LG webOS TV.",
-      "single_instance_allowed": "Air Pointer est déjà configuré."
+      "already_configured": "Cette TV est déjà associée à Air Pointer.",
+      "wrong_device": "Cette adresse est celle d'une autre TV.",
+      "reauth_successful": "La TV est associée.",
+      "reconfigure_successful": "L'adresse a été modifiée."
     }
   }
 }

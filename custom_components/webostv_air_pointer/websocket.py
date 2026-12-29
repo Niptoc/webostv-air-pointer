@@ -3,9 +3,7 @@
 import struct
 from typing import Any
 
-from aiohttp import ClientError
-from aiowebostv import WebOsClient
-from aiowebostv.exceptions import WebOsTvError
+from aiowebostv import WebOsTvConnectionError, WebOsTvError, WebOsTvPairError
 import probatio
 
 from homeassistant.auth.permissions.const import POLICY_CONTROL
@@ -17,22 +15,18 @@ from homeassistant.helpers import config_validation as cv, entity_registry as er
 
 from .const import DOMAIN, WEBOSTV_DOMAIN
 from .pointer import PointerPacer, decode
+from .tv import AirPointerConfigEntry, TvOffError
 
 
-def get_client(hass: HomeAssistant, entity_id: str) -> WebOsClient | None:
-    """Return the connected client of a webostv media player, None if the TV is off."""
+def get_entry(hass: HomeAssistant, entity_id: str) -> AirPointerConfigEntry | None:
+    """Return the entry paired with the TV of a webostv media player."""
     entity = er.async_get(hass).async_get(entity_id)
-    if (
-        entity is None
-        or entity.platform != WEBOSTV_DOMAIN
-        or entity.config_entry_id is None
-    ):
+    if entity is None or entity.platform != WEBOSTV_DOMAIN:
         return None
-    entry = hass.config_entries.async_get_entry(entity.config_entry_id)
-    if entry is None or entry.state is not ConfigEntryState.LOADED:
-        return None
-    client: WebOsClient = entry.runtime_data.client
-    return client if client.is_connected() and client.tv_state.is_on else None
+    # Both integrations identify a TV by the UUID it reports.
+    return hass.config_entries.async_entry_for_domain_unique_id(
+        DOMAIN, entity.unique_id
+    )
 
 
 @websocket_api.websocket_command(
@@ -52,25 +46,41 @@ def ws_connect(
     if not connection.user.permissions.check_entity(entity_id, POLICY_CONTROL):
         raise Unauthorized(entity_id=entity_id)
 
-    failed = False
+    if get_entry(hass, entity_id) is None:
+        connection.send_error(msg["id"], "not_paired", "Pair this TV with Air Pointer")
+        return
+
+    last_error: str | None = None
 
     @callback
     def report(error: str | None) -> None:
         """Tell the card when the TV stops or starts answering."""
-        nonlocal failed
-        if failed != (error is not None):
-            failed = error is not None
+        nonlocal last_error
+        if error != last_error:
+            last_error = error
             connection.send_event(msg["id"], {"error": error})
 
-    async def send(method: str, *args: int) -> None:
-        if (client := get_client(hass, entity_id)) is None:
+    async def send(method: str | None, *args: int) -> None:
+        """Send a command, or only open the connection."""
+        entry = get_entry(hass, entity_id)
+        if entry is None or entry.state is not ConfigEntryState.LOADED:
             pacer.clear()
-            report("tv_unavailable")
+            report("not_paired")
             return
         try:
-            await getattr(client, method)(*args)
-        except (WebOsTvError, ClientError, ConnectionError):
-            # aiowebostv 1.x lets connection errors through
+            if await entry.runtime_data.connect():
+                # Do not replay what was aimed blindly while connecting
+                pacer.clear()
+            if method is not None:
+                await getattr(entry.runtime_data, method)(*args)
+        except WebOsTvPairError:
+            pacer.clear()
+            report("not_paired")
+            entry.async_start_reauth(hass)
+        except (TvOffError, WebOsTvConnectionError):
+            pacer.clear()
+            report("tv_unavailable")
+        except WebOsTvError:
             pacer.clear()
             report("command_failed")
         else:
@@ -91,8 +101,16 @@ def ws_connect(
         except struct.error:
             return
 
+    async def run() -> None:
+        # Connect ahead, so that the first gesture is not late
+        await send(None)
+        await pacer.run()
+
     handler_id, remove_handler = connection.async_register_binary_handler(on_frame)
-    task = hass.async_create_background_task(pacer.run(), f"{DOMAIN} {entity_id}")
+    connection.send_result(msg["id"])
+    connection.send_event(msg["id"], {"handler_id": handler_id})
+    # Started last: it can report an error at once
+    task = hass.async_create_background_task(run(), f"{DOMAIN} {entity_id}")
 
     @callback
     def close() -> None:
@@ -100,5 +118,3 @@ def ws_connect(
         task.cancel()
 
     connection.subscriptions[msg["id"]] = close
-    connection.send_result(msg["id"])
-    connection.send_event(msg["id"], {"handler_id": handler_id})

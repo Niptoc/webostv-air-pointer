@@ -6,9 +6,10 @@
   "config_flow": true,
   "dependencies": ["frontend", "http", "websocket_api", "webostv"],
   "documentation": "https://github.com/Niptoc/webostv-air-pointer",
-  "integration_type": "service",
+  "integration_type": "device",
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/Niptoc/webostv-air-pointer/issues",
-  "single_config_entry": true,
-  "version": "0.1.0"
+  "loggers": ["aiowebostv"],
+  "requirements": ["aiowebostv>=2.0.1"],
+  "version": "0.2.0"
 }

@@ -2,13 +2,46 @@
   "config": {
     "step": {
       "user": {
-        "title": "Air Pointer for LG webOS TV",
-        "description": "Adds a dashboard card that moves the TV cursor with your phone. It uses the TVs already set up in the LG webOS TV integration."
+        "title": "Pair with your TV",
+        "description": "Turn the TV on, submit, then accept the request shown on its screen. The TV must already be set up in the LG webOS TV integration.",
+        "data": {
+          "host": "IP address or host name"
+        },
+        "data_description": {
+          "host": "Found in the network settings of the TV. Give the TV a fixed address in your router."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Pair with your TV",
+        "description": "Air Pointer needs its own pairing with the TV. Turn the TV on, submit, then accept the request shown on its screen.",
+        "data": {
+          "host": "IP address or host name"
+        },
+        "data_description": {
+          "host": "Found in the network settings of the TV. Give the TV a fixed address in your router."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the address of the TV",
+        "description": "Turn the TV on before you submit.",
+        "data": {
+          "host": "IP address or host name"
+        },
+        "data_description": {
+          "host": "Found in the network settings of the TV. Give the TV a fixed address in your router."
+        }
       }
+    },
+    "error": {
+      "error_pairing": "The TV refused the pairing. Submit again and accept the request on the TV.",
+      "cannot_connect": "Could not connect. Check that the TV is on and that the address is right, then accept the request shown on its screen."
     },
     "abort": {
       "no_tv": "Set up your TV with the LG webOS TV integration first.",
-      "single_instance_allowed": "Air Pointer is already set up."
+      "already_configured": "This TV is already paired with Air Pointer.",
+      "wrong_device": "This is the address of another TV.",
+      "reauth_successful": "The TV is paired.",
+      "reconfigure_successful": "The address was changed."
     }
   }
 }

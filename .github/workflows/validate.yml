@@ -34,7 +34,11 @@ jobs:
           python-version: "3.14"
       - run: sudo apt-get update -q && sudo apt-get install -yq libpcap-dev libturbojpeg0
       - run: pip install -q pytest-homeassistant-custom-component
-      - run: python tests/ha/requirements.py > /tmp/requirements.txt && pip install -q -r /tmp/requirements.txt
+      # The harness lets pip pick a habluetooth that is too recent for its core: apply the core's constraints
+      - run: |
+          constraints=$(python -c "import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / 'package_constraints.txt')")
+          python tests/ha/requirements.py > /tmp/requirements.txt
+          pip install -q -c "$constraints" habluetooth -r /tmp/requirements.txt
       - run: python -m pytest tests/ha -v
 
   # The test harness above pins its own release, so also load the modules
@@ -44,7 +48,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ["2026.11.0", "2026.12.2"]
+        version: ["2026.12.0", "2026.12.2"]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
