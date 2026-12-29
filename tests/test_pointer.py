@@ -63,6 +63,14 @@ class PointerTest(unittest.TestCase):
 
         self.assertEqual(asyncio.run(play(script)), [])
 
+    def test_queued_clicks_are_limited(self):
+        async def script(pacer):
+            for _ in range(1000):
+                pacer.push(0, 0, True)
+
+        sent = asyncio.run(play(script))
+        self.assertEqual([s[1] for s in sent], ["click"] * pointer.MAX_CLICKS)
+
     def test_idle_sends_nothing_and_resumes(self):
         async def script(pacer):
             pacer.push(1, 0)

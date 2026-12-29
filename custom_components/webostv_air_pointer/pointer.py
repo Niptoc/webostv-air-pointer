@@ -12,6 +12,7 @@ import struct
 PERIOD = 1 / 60
 SHARE = 0.5  # part of the remaining distance covered by each step
 MAX_PENDING = 2000  # pixels; more than a screen width means the link is stuck
+MAX_CLICKS = 5  # a burst of taps; more means the TV does not follow
 FLAG_CLICK = 1
 
 FRAME = struct.Struct("<hhB")
@@ -51,7 +52,7 @@ class PointerPacer:
         """Queue a move, followed by a click if requested."""
         self._x = max(-MAX_PENDING, min(MAX_PENDING, self._x + d_x))
         self._y = max(-MAX_PENDING, min(MAX_PENDING, self._y + d_y))
-        self._clicks += click
+        self._clicks = min(MAX_CLICKS, self._clicks + click)
         self._wake.set()
 
     def clear(self) -> None:
