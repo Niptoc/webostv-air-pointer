@@ -19,7 +19,7 @@ Move the cursor of your LG TV by moving your phone, like the Magic Remote does. 
 
 ## Installation
 
-1. [Open Air Pointer in the Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Niptoc&repository=webostv-air-pointer&category=integration), add the repository and select **Download**. You can also add `https://github.com/Niptoc/webostv-air-pointer` as an **Integration** in **Settings → Marketplace → ⋮ → Custom repositories**.
+1. In **Settings → Marketplace**, search for **Air Pointer** and select **Download**. You can also [open it directly](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Niptoc&repository=webostv-air-pointer&category=integration).
 2. Restart Home Assistant.
 3. In **Settings → Devices & services → Add integration**, select **Air Pointer for LG webOS TV**. Turn the TV on, enter its IP address, then accept the request shown on the TV.
 4. Edit a dashboard, select **Add card**, pick your TV, and choose the suggested **Air Pointer** card.

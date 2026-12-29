@@ -19,7 +19,7 @@ Déplacez la flèche de votre TV LG en bougeant votre téléphone, comme avec la
 
 ## Installation
 
-1. [Ouvrez Air Pointer dans la Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Niptoc&repository=webostv-air-pointer&category=integration), ajoutez le dépôt et choisissez **Télécharger**. Vous pouvez aussi ajouter `https://github.com/Niptoc/webostv-air-pointer` comme **Intégration** dans **Paramètres → Marketplace → ⋮ → Dépôts personnalisés**.
+1. Dans **Paramètres → Marketplace**, cherchez **Air Pointer** et choisissez **Télécharger**. Vous pouvez aussi [l'ouvrir directement](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Niptoc&repository=webostv-air-pointer&category=integration).
 2. Redémarrez Home Assistant.
 3. Dans **Paramètres → Appareils et services → Ajouter une intégration**, choisissez **Air Pointer for LG webOS TV**. Allumez la TV, saisissez son adresse IP, puis acceptez la demande affichée sur la TV.
 4. Modifiez un tableau de bord, choisissez **Ajouter une carte**, sélectionnez votre TV, puis la carte **Air Pointer** suggérée.
